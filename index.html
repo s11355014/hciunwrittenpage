@@ -599,7 +599,7 @@ const REALITY_NODES = new Set([
 
 let isMuted = false;
 
-function playNodeAudio(passageName) {
+function playNodeAudio(passageName, direction = 'forward') {
   if (isMuted) return;
 
   // 先停止目前正在播放的所有音效，避免重疊
@@ -608,11 +608,14 @@ function playNodeAudio(passageName) {
     audio.currentTime = 0;
   });
 
+  // 無論目標節點為何，只要是返回/回溯（backward），一律播放翻書音效
   let targetKey = 'page_flip';
-  if (REALITY_NODES.has(passageName)) {
-    targetKey = 'reality';
-  } else if (passageName.startsWith('End_')) {
-    targetKey = 'nonreality';
+  if (direction === 'forward') {
+    if (REALITY_NODES.has(passageName)) {
+      targetKey = 'reality';
+    } else if (passageName.startsWith('End_')) {
+      targetKey = 'nonreality';
+    }
   }
 
   const clip = SFX[targetKey];
@@ -756,7 +759,7 @@ const ps = {
       <div class="compare-body">在真實歷史中，葉石濤於 1944 年辭去《文藝台灣》職務返回台南，隨後受徵召入伍在台灣本土服役直到 1945 年終戰，並未赴日發展，因此得以在戰後親身經歷台灣的語言轉換與時代劇變。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P02_1943抉擇');return false">↺ 重新回到 1943 年抉擇</a>
+      <a href="#" onclick="go('P02_1943抉擇', null, null, 'backward');return false">↺ 重新回到 1943 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -772,7 +775,7 @@ const ps = {
       <div class="compare-body">日治末期確實有許多台灣青年被派往南洋戰場（如《台灣文學史綱》中提及的戰時文學傷痕），而葉石濤幸運地留在台灣本島服役，戰後回到台南永福國小任教，保留了創作的生命火種。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P02_1943抉擇');return false">↺ 重新回到 1943 年抉擇</a>
+      <a href="#" onclick="go('P02_1943抉擇', null, null, 'backward');return false">↺ 重新回到 1943 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -822,7 +825,7 @@ const ps = {
       <div class="compare-body">1954 年出獄後，葉石濤確實經歷了長達十餘年的創作低潮與生活困頓（四處代課維生），但他並未放棄閱讀與思考，而是默默將獄中苦難轉化為日後〈紅鞋子〉、〈牆〉等白色恐怖小說的深沉養分。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P03_1951抉擇');return false">↺ 重新回到 1951 年抉擇</a>
+      <a href="#" onclick="go('P03_1951抉擇', null, null, 'backward');return false">↺ 重新回到 1951 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -838,7 +841,7 @@ const ps = {
       <div class="compare-body">葉石濤當年因「知匪不報」罪名被判刑五年，後獲減刑為三年，先後關押於台南、台北軍法處與新店軍人監獄，於 1954 年 9 月刑滿出獄，未送往綠島。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P03_1951抉擇');return false">↺ 重新回到 1951 年抉擇</a>
+      <a href="#" onclick="go('P03_1951抉擇', null, null, 'backward');return false">↺ 重新回到 1951 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -893,7 +896,7 @@ const ps = {
       <div class="compare-body">1965 年葉石濤在高雄左營任教時，家計依然清苦，但他選擇在《文星》雜誌發表〈台灣的鄉土文學〉，明確提出文學必須植根於台灣土地與民眾苦難，拒絕迎合當時的官方文藝口號。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P04_1965抉擇');return false">↺ 重新回到 1965 年抉擇</a>
+      <a href="#" onclick="go('P04_1965抉擇', null, null, 'backward');return false">↺ 重新回到 1965 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -909,7 +912,7 @@ const ps = {
       <div class="compare-body">葉石濤雖熟稔西方現代主義與世界文學，但他認為台灣文學不能脫離歷史現場。1987 年他出版《台灣文學史綱》，系統性地串聯起明鄭、清領、日治到戰後的台灣文學脈絡。</div>
     </div>
     <div class="action-links">
-      <a href="#" onclick="go('P04_1965抉擇');return false">↺ 重新回到 1965 年抉擇</a>
+      <a href="#" onclick="go('P04_1965抉擇', null, null, 'backward');return false">↺ 重新回到 1965 年抉擇</a>
       <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
     </div>
   `,
@@ -1145,7 +1148,7 @@ function renderBranchMap() {
 
 function jumpToCheckpoint(passageId) {
   toggleMapModal(false);
-  go(passageId);
+  go(passageId, null, null, 'backward');
 }
 
 function updateNavButtons() {
@@ -1182,8 +1185,8 @@ function transitionTo(name, direction = 'forward', isInitial = false) {
   gameEl.classList.add(outClass);
 
   setTimeout(() => {
-    // 節點畫面啟動時播放對應音效
-    playNodeAudio(name);
+    // 傳入 direction，確保所有往回（backward）動作一律播放翻書音效
+    playNodeAudio(name, direction);
 
     renderPassageContent(gameEl, name);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1200,7 +1203,7 @@ function transitionTo(name, direction = 'forward', isInitial = false) {
   }, 320);
 }
 
-function go(name, changes, statDelta = null) {
+function go(name, changes, statDelta = null, direction = 'forward') {
   if (isTransitioning) return;
 
   if (changes) {
@@ -1227,7 +1230,7 @@ function go(name, changes, statDelta = null) {
   }
 
   historyStack.push({ name, state: JSON.parse(JSON.stringify(st)) });
-  transitionTo(name, 'forward');
+  transitionTo(name, direction);
 }
 
 function goBack() {
@@ -1242,7 +1245,7 @@ function goBack() {
 function restartStory() {
   if (isTransitioning) return;
   if (historyStack.length === 1 && historyStack[0].name === 'Start') return;
-  go('Start');
+  go('Start', null, null, 'backward');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
