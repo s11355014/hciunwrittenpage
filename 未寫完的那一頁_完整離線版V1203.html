@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未寫完的那一頁｜葉石濤互動視覺小說（HCI 升級版）</title>
+<style>
+:root {
+  --bg-dark: #13161c;
+  --bg-card: #1b2028;
+  --text-main: #eee8db;
+  --text-muted: #b8af9e;
+  --accent: #f4c988;
+  --accent-glow: #fff1c6;
+  --border-subtle: #3d352e;
+  --stat-literary: #7ec8e3;
+  --stat-survival: #e39a7e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: radial-gradient(circle at 50% 0%, #222731 0%, var(--bg-dark) 75%);
+  color: var(--text-main);
+  font-family: "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  font-size: 1.12em;
+  line-height: 1.9;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 頂部導覽列與雙軌數值 HUD */
+#topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(19, 22, 28, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(244, 201, 136, 0.18);
+  padding: 0.65em 1.4em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8em;
+}
+
+.nav-controls { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; }
+
+.nav-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 201, 136, 0.35);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.82em;
+  padding: 0.35em 0.8em;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: rgba(244, 201, 136, 0.18);
+  border-color: var(--accent);
+  color: var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.muted { opacity: 0.55; border-color: rgba(255, 255, 255, 0.2); color: var(--text-muted); }
+
+/* HUD 數值條 */
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  font-size: 0.82em;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.35em 0.9em;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-item { display: flex; align-items: center; gap: 0.45em; position: relative; }
+.stat-bar-bg {
+  width: 68px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.stat-bar-fill {
+  height: 100%;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#bar-literary { background: var(--stat-literary); width: 50%; }
+#bar-survival { background: var(--stat-survival); width: 50%; }
+
+.stat-delta {
+  position: absolute;
+  top: 22px;
+  right: 0;
+  font-weight: bold;
+  font-size: 0.9em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.5s;
+}
+.stat-delta.show { opacity: 1; transform: translateY(4px); }
+
+/* 主舞台與卡片 */
+#stage {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  margin: 2em auto 4em;
+  padding: 0 1.2em;
+  position: relative;
+  overflow-x: clip;
+}
+
+.passage-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 2.4em 2.6em;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+
+/* 轉場動畫 */
+@keyframes slideOutLeft { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-65px); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(65px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideOutRight { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(65px); } }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-65px); } to { opacity: 1; transform: translateX(0); } }
+
+.anim-out-left  { animation: slideOutLeft  0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.anim-in-right  { animation: slideInRight  0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.anim-out-right { animation: slideOutRight 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.anim-in-left   { animation: slideInLeft   0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* 文學獨白漸現動畫 */
+@keyframes fadeUpText {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-line {
+  opacity: 0;
+  animation: fadeUpText 0.65s ease forwards;
+}
+
+/* 連結與按鈕元件 */
+a, .link-internal {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(244, 201, 136, 0.5);
+  padding-bottom: 2px;
+  transition: all 0.2s;
+  display: inline-block;
+  margin-top: 0.6em;
+  font-weight: 600;
+}
+
+a:hover {
+  color: var(--accent-glow);
+  border-bottom-style: solid;
+  text-shadow: 0 0 12px rgba(181, 140, 87, 0.7);
+  transform: translateX(3px);
+}
+
+.cta-primary {
+  background: rgba(244, 201, 136, 0.14);
+  border: 1px solid var(--accent);
+  padding: 0.55em 1.3em;
+  border-radius: 8px;
+  margin-top: 1em;
+}
+.cta-primary:hover {
+  background: rgba(244, 201, 136, 0.26);
+  transform: translateY(-2px);
+}
+
+.action-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2em;
+  margin-top: 1.5em;
+  padding-top: 1em;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+h1, h2, h3 { color: #f0d2a4; line-height: 1.4; margin-top: 0.2em; }
+.eyebrow { font-size: 0.74em; letter-spacing: 0.16em; color: #c59a63; margin-bottom: 0.6em; text-transform: uppercase; }
+
+.hero {
+  padding: 2.8em 1.5em;
+  text-align: center;
+  background: linear-gradient(135deg, #3a3029 0%, #1d2630 100%);
+  border: 1px solid #70563c;
+  border-radius: 12px;
+  margin-bottom: 1.5em;
+}
+.hero h1 { font-size: 2.4em; margin-bottom: 0.2em; }
+.hero p { color: #d8cbb8; margin: 0; }
+
+.notice {
+  border-left: 3px solid #d3ab78;
+  background: rgba(41, 45, 49, 0.85);
+  padding: 0.9em 1.2em;
+  margin: 1.4em 0;
+  font-size: 0.88em;
+  border-radius: 0 8px 8px 0;
+}
+
+.hint { color: #c2b9a9; font-size: 0.85em; margin-top: 1em; }
+
+/* 專有名詞行內提示 (Glossary Tooltip) */
+.term {
+  color: #f6d7a0;
+  border-bottom: 1px dotted #c59a63;
+  cursor: help;
+  position: relative;
+  padding: 0 2px;
+  background: rgba(244, 201, 136, 0.07);
+  border-radius: 3px;
+}
+.term::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  width: max-content;
+  max-width: 280px;
+  background: #101318;
+  color: #eee8db;
+  border: 1px solid #a88b65;
+  padding: 0.6em 0.85em;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  font-style: normal;
+  font-weight: normal;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 200;
+}
+.term:hover::after, .term:focus::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.scene {
+  min-height: 150px;
+  padding: 1.8em;
+  text-align: center;
+  border-radius: 10px;
+  margin: 1.4em 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  letter-spacing: 0.1em;
+}
+.cell { background: repeating-linear-gradient(90deg, #10141a, #10141a 70px, #222a34 73px, #10141a 76px); font-size: 1.8em; border: 1px solid #3c4452; }
+.cell span { font-size: 0.45em; color: #bbb; margin-top: 0.5em; }
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 1.6em 0;
+}
+.choice {
+  border: 1px solid #736048;
+  border-radius: 10px;
+  padding: 16px;
+  background: #252930;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.choice:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.choice strong { color: #f4c988; font-size: 1.05em; display: block; margin-bottom: 0.4em; }
+.choice p { font-size: 0.84em; color: #d5cdc0; margin: 0 0 0.8em 0; flex: 1; }
+.choice-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.6em; }
+.ctag {
+  font-size: 0.72em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.06);
+  color: #b8af9e;
+}
+
+.memory { color: #f5d7aa; font-style: italic; border-left: 2px solid #c59a63; padding-left: 1em; margin: 1.2em 0; }
+.ending { background: #342f2c; text-align: center; color: #f6d7a0; border: 1px solid #806344; padding: 1.3em; font-weight: bold; margin: 1.6em 0; border-radius: 10px; }
+blockquote { color: #f6ddba; border-left: 3px solid #ad8555; margin: 1.2em 0; padding-left: 1.1em; font-style: italic; }
+
+/* 非正史結局對照展開面板 */
+.history-compare {
+  margin-top: 1.2em;
+  border: 1px solid rgba(126, 200, 227, 0.35);
+  border-radius: 10px;
+  background: rgba(20, 30, 38, 0.65);
+  overflow: hidden;
+}
+.compare-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #9ad8ee;
+  font-family: inherit;
+  font-size: 0.92em;
+  font-weight: bold;
+  padding: 0.85em 1.2em;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.compare-toggle:hover { background: rgba(126, 200, 227, 0.08); }
+.compare-body {
+  display: none;
+  padding: 0 1.2em 1.1em;
+  font-size: 0.9em;
+  color: #d7e3ea;
+  border-top: 1px dashed rgba(126, 200, 227, 0.25);
+}
+.compare-body.open { display: block; padding-top: 0.9em; }
+
+/* 圖片與可點選熱區（已整合 images/ 資料夾相對路徑） */
+.study-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background-color: #26221e;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  border: 2px solid #887357;
+  border-radius: 12px;
+  margin: 1.4em 0;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.study-art.early {
+  background-image: url("images/bookshelf_1951.jpg"), radial-gradient(circle at 30% 35%, #3d3226 0%, #1d1915 100%);
+}
+
+.study-art.late {
+  background-image: url("images/bookshelf_1965.jpg"), radial-gradient(circle at 30% 35%, #3d3226 0%, #1d1915 100%);
+}
+
+.art-hotspot {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: #fff5df !important;
+  text-shadow: 0 2px 4px #000, 0 0 10px #000;
+  border: 2px dashed rgba(255, 236, 186, 0.72);
+  background: rgba(40, 23, 13, 0.22);
+  border-radius: 12px;
+  padding: 4px;
+  margin-top: 0;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.art-hotspot.collected {
+  border-color: #7ec8e3;
+  background: rgba(126, 200, 227, 0.18);
+}
+.art-hotspot:hover, .art-hotspot:focus-visible {
+  background: rgba(243, 202, 122, 0.34);
+  border: 3px solid #ffecb3;
+  transform: scale(1.03);
+  outline: none;
+}
+.art-hotspot .tag {
+  background: rgba(24, 20, 17, 0.92);
+  font-size: clamp(11px, 1.5vw, 14px);
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 99px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.art-envelope { left: 8%; top: 66%; width: 29%; height: 18%; }
+.art-notebook { left: 39%; top: 67%; width: 19%; height: 23%; }
+.art-paper    { left: 61%; top: 62%; width: 34%; height: 30%; }
+.art-pen      { left: 71%; top: 72%; width: 24%; height: 14%; }
+.art-book     { left: 39%; top: 67%; width: 19%; height: 23%; }
+.art-drawer   { left: 9%; top: 65%; width: 28%; height: 20%; }
+
+.art-era {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(23, 27, 34, 0.88);
+  border: 1px solid #a88b65;
+  border-radius: 7px;
+  padding: 3px 12px;
+  font-size: 0.8em;
+}
+
+/* 線索檢視面板 */
+.clue-drawer {
+  background: rgba(24, 28, 35, 0.9);
+  border: 1px solid #6b5842;
+  border-radius: 10px;
+  padding: 1.1em 1.3em;
+  margin-top: 1em;
+}
+.clue-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8em; }
+.cbadge {
+  font-size: 0.78em;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid #55493a;
+  color: #8c8273;
+}
+.cbadge.active {
+  border-color: #f4c988;
+  background: rgba(244, 201, 136, 0.15);
+  color: #f4c988;
+}
+
+/* 歷史分支地圖 Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.82);
+  backdrop-filter: blur(5px);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1em;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #1b2028;
+  border: 1px solid #786043;
+  border-radius: 14px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.8em;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 0.8em;
+  margin-bottom: 1.2em;
+}
+.map-era-group {
+  border-left: 2px solid #806344;
+  padding-left: 1em;
+  margin-bottom: 1.3em;
+}
+.map-node-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.5em;
+}
+.map-pill {
+  font-size: 0.82em;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid #454b54;
+  background: #232832;
+  color: #8f96a3;
+}
+.map-pill.unlocked {
+  border-color: #c59a63;
+  color: #f4c988;
+  cursor: pointer;
+}
+.map-pill.unlocked:hover {
+  background: rgba(244, 201, 136, 0.18);
+}
+.map-pill.true-end.unlocked {
+  border-color: #7ec8e3;
+  color: #9ee2fa;
+  background: rgba(126, 200, 227, 0.12);
+}
+
+/* 資料來源列表樣式 */
+.source-list { list-style: none; padding: 0; margin: 1.2em 0; }
+.source-list li {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(244, 201, 136, 0.2);
+  border-radius: 8px;
+  padding: 1em 1.2em;
+  margin-bottom: 0.9em;
+}
+.source-url {
+  display: block;
+  font-size: 0.82em;
+  color: #a4b5c6;
+  word-break: break-all;
+  margin-top: 0.3em;
+  border-bottom: none;
+}
+
+@media(max-width: 680px) {
+  body { font-size: 1em; }
+  #stage { margin: 1em auto 2.5em; padding: 0 0.8em; }
+  .passage-card { padding: 1.5em 1.3em; }
+  .choice-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.85em; }
+  .art-hotspot .tag { font-size: 10px; padding: 3px 6px; }
+  .hud-stats { width: 100%; justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="nav-controls">
+    <button id="btn-back" class="nav-btn" onclick="goBack()" disabled title="返回上一頁">← 上頁</button>
+    <button id="btn-map" class="nav-btn" onclick="toggleMapModal(true)" title="查看歷史分支與結局收集">🗺️ 分支地圖 (<span id="ending-count">0</span>/7)</button>
+    <button id="btn-restart" class="nav-btn" onclick="restartStory()" title="重新開始">↺ 重來</button>
+    <button id="btn-audio" class="nav-btn" onclick="toggleMute()" title="切換音效開關">🔊 音效開</button>
+  </div>
+
+  <div class="hud-stats" title="你的抉擇將影響文學信念與時代生存警覺">
+    <div class="stat-item">
+      <span>✒ 文學信念</span>
+      <div class="stat-bar-bg"><div id="bar-literary" class="stat-bar-fill"></div></div>
+      <span id="val-literary">50</span>
+      <span id="delta-literary" class="stat-delta" style="color:var(--stat-literary)"></span>
+    </div>
+    <div class="stat-item">
+      <span>🛡 生存警覺</span>
+      <div class="stat-bar-bg"><div id="bar-survival" class="stat-bar-fill"></div></div>
+      <span id="val-survival">50</span>
+      <span id="delta-survival" class="stat-delta" style="color:var(--stat-survival)"></span>
+    </div>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="game" class="passage-card"></div>
+</main>
+
+<!-- 歷史分支與結局收集 Modal -->
+<div id="map-modal" class="modal-backdrop" onclick="if(event.target===this) toggleMapModal(false)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0">🗺️ 歷史分支地圖與結局圖鑑</h3>
+      <button class="nav-btn" onclick="toggleMapModal(false)">✕ 關閉</button>
+    </div>
+    <p style="font-size:0.86em; color:#c2b9a9; margin-top:0;">點擊已解鎖的時代抉擇節點，可直接進行時空回溯，體驗不同歷史走向（共 7 種結局）。</p>
+    <div id="map-content"></div>
+  </div>
+</div>
+
+<script>
+/* ================= 音效管理系統 ================= */
+const SFX = {
+  page_flip: new Audio('audio/page_flip.mp3'),
+  nonreality: new Audio('audio/nonreality.mp3'),
+  reality: new Audio('audio/reality.mp3')
+};
+
+// 預載音效以降低首次點擊延遲
+Object.values(SFX).forEach(audio => {
+  audio.preload = 'auto';
+});
+
+// 所有歷史正史（正確）節點
+const REALITY_NODES = new Set([
+  'P03_1951抉擇',  // 1943 正確抉擇後進入
+  'P04_1965抉擇',  // 1951 正確抉擇後進入
+  'End_1965_True'  // 1965 正確抉擇後進入（正史結局）
+]);
+
+let isMuted = false;
+
+function playNodeAudio(passageName) {
+  if (isMuted) return;
+
+  // 先停止目前正在播放的所有音效，避免重疊
+  Object.values(SFX).forEach(audio => {
+    audio.pause();
+    audio.currentTime = 0;
+  });
+
+  let targetKey = 'page_flip';
+  if (REALITY_NODES.has(passageName)) {
+    targetKey = 'reality';
+  } else if (passageName.startsWith('End_')) {
+    targetKey = 'nonreality';
+  }
+
+  const clip = SFX[targetKey];
+  if (clip) {
+    clip.play().catch(err => {
+      console.warn('音效播放受限或檔案路徑異常:', err);
+    });
+  }
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  const btn = document.getElementById('btn-audio');
+  if (btn) {
+    btn.textContent = isMuted ? '🔇 靜音' : '🔊 音效開';
+    btn.classList.toggle('muted', isMuted);
+  }
+  if (isMuted) {
+    Object.values(SFX).forEach(audio => {
+      audio.pause();
+      audio.currentTime = 0;
+    });
+  }
+}
+/* =============================================== */
+
+const CLUE_DATA = {
+  envelope: {
+    title: "遲來的信｜友人的低語",
+    badge: "謹慎視角",
+    lit: 0, surv: 15,
+    text: `<blockquote>「最近風聲很緊，有些人被帶走了。你寫的那些故事，先收好。不是所有人都願意聽見真話。」</blockquote>
+           <p>在動盪的年代裡，寫作究竟是保護自己的盾牌，還是引來災禍的火種？你獲得了【謹慎】視角（生存警覺 +15）。</p>`
+  },
+  notebook: {
+    title: "街坊筆記｜底層的聲音",
+    badge: "土地視角",
+    lit: 15, surv: 0,
+    text: `<p>本子裡記著市場賣菜的婦人、在工地工作的父親、無法繼續上學的孩子。這些平凡的人，或許永遠不會出現在歷史課本裡。</p>
+           <p>如果連寫故事的人都忘了他們，還有誰會記得這片土地？你獲得了【土地】視角（文學信念 +15）。</p>`
+  },
+  paper: {
+    title: "未完稿紙｜修辭的重量",
+    badge: "表達視角",
+    lit: 10, surv: 5,
+    text: `<p>你在紙上反覆修改同一句話：要讓人物直接說出心聲，還是讓他在平凡生活中悄悄保存自己的信念？故事怎麼寫，有時和寫什麼一樣重要。</p>
+           <p>你獲得了【表達】視角（文學信念 +10、生存警覺 +5）。</p>`
+  }
+};
+
+const ENDING_META = [
+  { id: 'End_1943_A', era: '1943', title: '非正史 01：失落的歸途', isTrue: false },
+  { id: 'End_1943_B', era: '1943', title: '非正史 02：未曾響起的文學', isTrue: false },
+  { id: 'End_1951_A', era: '1951', title: '非正史 03：封印的鋼筆', isTrue: false },
+  { id: 'End_1951_B', era: '1951', title: '非正史 04：折翼的知更鳥', isTrue: false },
+  { id: 'End_1965_A', era: '1965', title: '非正史 05：溫室裡的華麗', isTrue: false },
+  { id: 'End_1965_B', era: '1965', title: '非正史 06：懸浮的文字', isTrue: false },
+  { id: 'End_1965_True', era: '1965', title: '★ 正史結局：台灣文學的永恆燈塔', isTrue: true }
+];
+
+const ps = {
+  "Start": `
+    <div class="eyebrow">互動文學 × 歷史記憶</div>
+    <div class="hero">
+      <h1>未寫完的那一頁</h1>
+      <p>葉石濤生命經驗啟發的互動視覺小說</p>
+    </div>
+    <div class="notice"><strong>遊玩指南：</strong>本作以葉石濤真實歷史為骨幹，結合<strong>書房物件自由探索</strong>與<strong>三個時代關鍵抉擇（1943 ➔ 1951 ➔ 1965）</strong>。滑鼠移至<span class="term" tabindex="0" data-tip="帶有底線的詞彙可隨時檢視歷史背景補充說明。">虛線專有名詞</span>可查看史料註解；右上角「分支地圖」可隨時回溯改寫歷史。</div>
+    <p class="stagger-line" style="animation-delay:0.1s">台南的午後，陽光斜斜地照進狹小的書房。桌面上散落著寫了一半的稿紙，墨水早已乾涸。</p>
+    <p class="stagger-line" style="animation-delay:0.45s">你推了推滑落的眼鏡，視線停留在桌上的幾樣舊物上——</p>
+    <a class="cta-primary" href="#" onclick="go('P01_書房線索');return false">走近書桌，檢視記憶的線索 →</a>
+  `,
+
+  "P01_書房線索": `
+    <div class="eyebrow">序幕｜書房裡的舊物探索</div>
+    <h2>三樣留存下來的物件</h2>
+    <p>書桌上躺著一封遲來的信、一冊記滿街坊故事的筆記本，以及一張寫到一半的稿紙。<strong>點擊圖片中的物件逐一檢視</strong>（可蒐集多項線索以累積初始信念與警覺）：</p>
+    <div class="study-art early">
+      <div class="art-era">臺南 · 舊書房</div>
+      <a id="hs-envelope" class="art-hotspot art-envelope" href="#" onclick="inspectClue('envelope');return false"><span class="tag">✉ 遲來的信</span></a>
+      <a id="hs-notebook" class="art-hotspot art-notebook" href="#" onclick="inspectClue('notebook');return false"><span class="tag">▤ 街坊筆記</span></a>
+      <a id="hs-paper" class="art-hotspot art-paper" href="#" onclick="inspectClue('paper');return false"><span class="tag">▧ 未完稿紙</span></a>
+    </div>
+    <div class="clue-drawer">
+      <div class="clue-badges">
+        <span id="badge-envelope" class="cbadge">✉ 遲來的信（未檢視）</span>
+        <span id="badge-notebook" class="cbadge">▤ 街坊筆記（未檢視）</span>
+        <span id="badge-paper" class="cbadge">▧ 未完稿紙（未檢視）</span>
+      </div>
+      <div id="clue-viewer" style="font-size:0.94em; color:#d8d0c3;">
+        <em>點擊上方圖片中的任一物件，閱讀其中隱藏的時代記憶……</em>
+      </div>
+    </div>
+    <div id="p01-next-area" style="margin-top:1.2em;">
+      <a class="cta-primary" href="#" onclick="go('P02_1943抉擇');return false">推開記憶的門，回到 1943 年 →</a>
+    </div>
+  `,
+
+  "P02_1943抉擇": `
+    <div class="eyebrow">第一幕｜1943 年 · 皇民化與戰火</div>
+    <h2>選擇一：昭和十八年的十字路口</h2>
+    <p>十八歲的你，剛從台南州立二中畢業，憑藉流利的日文與才華，受邀進入台北<span class="term" tabindex="0" data-tip="1940年由日籍作家西川滿創辦的文學雜誌，風格偏向耽美、浪漫與異國情調，葉石濤曾於1943年任該刊助理編輯。">《文藝台灣》</span>編輯部，成為日籍作家西川滿的助理編輯。然而，太平洋戰爭的陰影正籠罩全島，空襲警報隨時會響起。</p>
+    <blockquote class="stagger-line" style="animation-delay:0.2s">「你的文字有南國特有的華麗與浪漫，只要跟著我們，未來一定能登上日本中央文壇。」——編輯部裡的耳語如此說道。</blockquote>
+    <p>面對戰火逼近與文學理想的拉扯，你決定：</p>
+    <div class="choice-grid">
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +10</span><span class="ctag">警覺 -10</span></div>
+          <strong>抉擇 A：追隨唯美主義</strong>
+          <p>跟隨日籍作家群的腳步，全心投入異國情調與浪漫主義創作，爭取前往日本本土發展。</p>
+        </div>
+        <a href="#" onclick="go('End_1943_A',[['choice1','前往東京發展']], {lit:10, surv:-10});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 -20</span><span class="ctag">警覺 -20</span></div>
+          <strong>抉擇 B：響應時代號召</strong>
+          <p>放下手中的筆，志願響應<span class="term" tabindex="0" data-tip="1941年台灣總督府推行的戰時動員體制，要求台灣人效忠天皇並投入戰爭支援與軍役。">皇民奉公運動</span>，投身軍旅前往南洋前線。</p>
+        </div>
+        <a href="#" onclick="go('End_1943_B',[['choice1','投身南洋軍旅']], {lit:-20, surv:-20});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +15</span><span class="ctag">警覺 +15</span></div>
+          <strong>抉擇 C：返回府城故鄉</strong>
+          <p>辭去台北的編輯工作，回到台南擔任助教，在戰火中守護家人與這片土地的記憶。</p>
+        </div>
+        <a href="#" onclick="go('P03_1951抉擇',[['choice1','返回台南故鄉（正史）']], {lit:15, surv:15});return false">選擇此路 →</a>
+      </div>
+    </div>
+  `,
+
+  "End_1943_A": `
+    <div class="eyebrow">非正史結局 01｜平行時空</div>
+    <h2>消逝在東京的日文詩人</h2>
+    <p>你選擇了前往日本本土追尋純粹的文學夢。戰後，你留在東京以日文寫作，偶爾在懷舊刊物上發表關於「南國台灣」的浪漫隨筆。</p>
+    <p>然而，隨著語言的隔閡與時代的變遷，你再也沒有回到台南。台灣文學史上，少了一位用生命記錄土地苦難的巨擘，只多了一位異鄉的異國情調作家。</p>
+    <div class="ending">【非正史結局達成：失落的歸途】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1944 年）</span><span>▼</span></button>
+      <div class="compare-body">在真實歷史中，葉石濤於 1944 年辭去《文藝台灣》職務返回台南，隨後受徵召入伍在台灣本土服役直到 1945 年終戰，並未赴日發展，因此得以在戰後親身經歷台灣的語言轉換與時代劇變。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P02_1943抉擇');return false">↺ 重新回到 1943 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "End_1943_B": `
+    <div class="eyebrow">非正史結局 02｜平行時空</div>
+    <h2>南洋戰火下的無名士兵</h2>
+    <p>你放下了筆，穿上了軍裝。1944年，你被派往菲律賓前線。在無盡的飢餓、瘧疾與砲火中，你隨身攜帶的筆記本在一次渡河時被泥水沖走。</p>
+    <p>那些原本應該寫成〈林君來的信〉、〈春怨〉的故事，永遠沉睡在了南洋的叢林裡。</p>
+    <div class="ending">【非正史結局達成：未曾響起的文學】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1944-1945 年）</span><span>▼</span></button>
+      <div class="compare-body">日治末期確實有許多台灣青年被派往南洋戰場（如《台灣文學史綱》中提及的戰時文學傷痕），而葉石濤幸運地留在台灣本島服役，戰後回到台南永福國小任教，保留了創作的生命火種。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P02_1943抉擇');return false">↺ 重新回到 1943 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "P03_1951抉擇": `
+    <div class="eyebrow">第二幕｜1951 年 · 白色恐怖</div>
+    <h2>選擇二：鐵窗與沉默的年代</h2>
+    <div class="scene cell">▥  ▥  ▥<br><span>1951 年 9 月 20 日 · 失去自由</span></div>
+    <p><strong>史實背景：</strong>你回到了台南，經歷了終戰與從日文切換為中文的語言陣痛。1951年9月，正在永福國小任教的你，突然遭<span class="term" tabindex="0" data-tip="1950年代戒嚴時期負責情治偵防的軍統系統機構，主導大量政治案件的逮捕與偵訊。">保密局</span>逮捕，罪名是<span class="term" tabindex="0" data-tip="戒嚴時期《懲治叛亂條例》常見罪名，即使僅與涉案友人有過往來或借宿，也可能因此入獄。">「知匪不報」</span>。</p>
+    <p>狹小的牢房裡，恐懼、飢餓與審訊日夜折磨著你。你被判處有期徒刑五年（後減刑為三年）。在這段暗無天日的日子裡，你的內心做出了決定：</p>
+    <div class="choice-grid">
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 -25</span><span class="ctag">警覺 +25</span></div>
+          <strong>抉擇 A：出獄後徹底封筆</strong>
+          <p>活下來太難了。你發誓出獄後絕不再碰任何與文學有關的事，轉行經商求溫飽。</p>
+        </div>
+        <a href="#" onclick="go('End_1951_A',[['choice2','出獄後封筆經商']], {lit:-25, surv:25});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +20</span><span class="ctag">警覺 -30</span></div>
+          <strong>抉擇 B：在法庭激烈抗辯</strong>
+          <p>你拒絕在自白書上妥協，在軍事法庭上與審判官激烈爭辯時代的不公與文學的無罪。</p>
+        </div>
+        <a href="#" onclick="go('End_1951_B',[['choice2','激烈抗辯遭重判']], {lit:20, surv:-30});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +15</span><span class="ctag">警覺 +15</span></div>
+          <strong>抉擇 C：咬牙撐過三年牢獄</strong>
+          <p>你忍辱負重活了下來，告訴自己總有一天要把這一代人的委屈與苦難寫出來。</p>
+        </div>
+        <a href="#" onclick="go('P04_1965抉擇',[['choice2','撐過牢獄保存火種（正史）']], {lit:15, surv:15});return false">選擇此路 →</a>
+      </div>
+    </div>
+  `,
+
+  "End_1951_A": `
+    <div class="eyebrow">非正史結局 03｜平行時空</div>
+    <h2>安穩卻沉默的府城商賈</h2>
+    <p>1954年出獄後，你徹底封筆，在台南開了一家小雜貨行。你每天算著帳本、看著人來人往，過著平靜而安全的生活。</p>
+    <p>每當夜深人靜看到舊書櫃時，你的手總會微微發抖，但你再也沒有寫下一個字。台灣失去了一部《台灣文學史綱》，而府城多了一位沉默寡言的老闆。</p>
+    <div class="ending">【非正史結局達成：封印的鋼筆】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1954-1964 年）</span><span>▼</span></button>
+      <div class="compare-body">1954 年出獄後，葉石濤確實經歷了長達十餘年的創作低潮與生活困頓（四處代課維生），但他並未放棄閱讀與思考，而是默默將獄中苦難轉化為日後〈紅鞋子〉、〈牆〉等白色恐怖小說的深沉養分。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P03_1951抉擇');return false">↺ 重新回到 1951 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "End_1951_B": `
+    <div class="eyebrow">非正史結局 04｜平行時空</div>
+    <h2>火燒島海風吹散的孤魂</h2>
+    <p>你的不妥協激怒了當局，原本五年的刑期被改判為無期徒刑，並被押送至綠島<span class="term" tabindex="0" data-tip="1951年設立於綠島的政治犯集中營，關押大量白色恐怖時期的思想犯與知識分子。">新生訓導處</span>。</p>
+    <p>在漫長的苦役與病痛中，你的身體日漸衰弱，最終在某個颱風夜裡閉上了眼睛。你的名字成了一串冰冷的檔案編號，直到數十年後才被後人從解密文件中翻出。</p>
+    <div class="ending">【非正史結局達成：折翼的知更鳥】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1951-1954 年）</span><span>▼</span></button>
+      <div class="compare-body">葉石濤當年因「知匪不報」罪名被判刑五年，後獲減刑為三年，先後關押於台南、台北軍法處與新店軍人監獄，於 1954 年 9 月刑滿出獄，未送往綠島。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P03_1951抉擇');return false">↺ 重新回到 1951 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "P04_1965抉擇": `
+    <div class="eyebrow">第三幕｜1965 年 · 戰後復出與重新執筆</div>
+    <h2>選擇三：四十歲的重新出發</h2>
+    <p>出獄後的十年間，你失去了教職，帶著妻兒四處流浪代課，生活貧病交加。直到1965年，四十歲的你終於在高雄左營安頓下來，重新買了一疊中文稿紙準備重返文壇。</p>
+    <div class="study-art late">
+      <div class="art-era">1965 · 左營租屋處</div>
+      <a class="art-hotspot art-pen" href="#" onclick="go('End_1965_True',[['choice3','發表〈台灣的鄉土文學〉（正史）']], {lit:20, surv:10});return false"><span class="tag">✒ 鋼筆（鄉土寫實）</span></a>
+      <a class="art-hotspot art-book" href="#" onclick="go('End_1965_B',[['choice3','轉向純粹現代主義']], {lit:5, surv:10});return false"><span class="tag">▤ 故事書（現代主義）</span></a>
+      <a class="art-hotspot art-drawer" href="#" onclick="go('End_1965_A',[['choice3','迎合反共懷鄉潮流']], {lit:-15, surv:20});return false"><span class="tag">▣ 稿件（反共懷鄉）</span></a>
+    </div>
+    <div class="hint">當時文壇盛行「反共懷鄉」與「西方現代主義」。點擊圖片物件或下方選項，決定你重返文壇的道路：</div>
+    <div class="choice-grid">
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 -15</span><span class="ctag">警覺 +20</span></div>
+          <strong>抉擇 A：順應主流文壇潮流</strong>
+          <p>撰寫符合當時政治氛圍的<span class="term" tabindex="0" data-tip="1950至1960年代官方文藝政策主導的書寫方向，強調反共戰鬥與對中國大陸故土的懷念。">反共懷鄉</span>散文，換取穩定的稿費與文壇地位，改善家計。</p>
+        </div>
+        <a href="#" onclick="go('End_1965_A',[['choice3','迎合反共懷鄉潮流']], {lit:-15, surv:20});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +5</span><span class="ctag">警覺 +10</span></div>
+          <strong>抉擇 B：轉向純粹現代主義</strong>
+          <p>效法西方存在主義，書寫抽離台灣歷史與土地背景的內心獨白，避免觸碰敏感議題。</p>
+        </div>
+        <a href="#" onclick="go('End_1965_B',[['choice3','轉向純粹現代主義']], {lit:5, surv:10});return false">選擇此路 →</a>
+      </div>
+      <div class="choice">
+        <div>
+          <div class="choice-tags"><span class="ctag">信念 +20</span><span class="ctag">警覺 +10</span></div>
+          <strong>抉擇 C：堅持鄉土與台灣史觀</strong>
+          <p>發表〈台灣的鄉土文學〉，主張文學應該反映台灣人的歷史與現實，建構台灣文學主體性。</p>
+        </div>
+        <a href="#" onclick="go('End_1965_True',[['choice3','發表〈台灣的鄉土文學〉（正史）']], {lit:20, surv:10});return false">選擇此路 →</a>
+      </div>
+    </div>
+  `,
+
+  "End_1965_A": `
+    <div class="eyebrow">非正史結局 05｜平行時空</div>
+    <h2>文壇寵兒與失根的筆</h2>
+    <p>你的文筆洗鍊，很快就獲得了主流報刊的青睞，稿費源源不絕，家裡的經濟狀況大幅改善。</p>
+    <p>你拿了幾座文藝獎章，但每當有人問起日治時期的台灣作家與二二八的傷痕時，你總是微笑著轉移話題。你獲得了安逸，卻失去了與這片土地最深的連結。</p>
+    <div class="ending">【非正史結局達成：溫室裡的華麗】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1965 年）</span><span>▼</span></button>
+      <div class="compare-body">1965 年葉石濤在高雄左營任教時，家計依然清苦，但他選擇在《文星》雜誌發表〈台灣的鄉土文學〉，明確提出文學必須植根於台灣土地與民眾苦難，拒絕迎合當時的官方文藝口號。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P04_1965抉擇');return false">↺ 重新回到 1965 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "End_1965_B": `
+    <div class="eyebrow">非正史結局 06｜平行時空</div>
+    <h2>象牙塔裡的孤獨美學家</h2>
+    <p>你成了一位風格前衛的現代主義小說家，作品充滿疏離感，深受學院派評論家的推崇。</p>
+    <p>然而，在你的筆下，看不見台南的紅磚巷弄，也聽不見底層小人物的嘆息。台灣文學史少了一位系統性的整理者，後世年輕人依然不知道台灣曾經有過自己的文學傳統。</p>
+    <div class="ending">【非正史結局達成：懸浮的文字】</div>
+    <div class="history-compare">
+      <button class="compare-toggle" onclick="toggleCompare(this)"><span>🔍 歷史上的真實抉擇對照（1965-1987 年）</span><span>▼</span></button>
+      <div class="compare-body">葉石濤雖熟稔西方現代主義與世界文學，但他認為台灣文學不能脫離歷史現場。1987 年他出版《台灣文學史綱》，系統性地串聯起明鄭、清領、日治到戰後的台灣文學脈絡。</div>
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="go('P04_1965抉擇');return false">↺ 重新回到 1965 年抉擇</a>
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源</a>
+    </div>
+  `,
+
+  "End_1965_True": `
+    <div class="eyebrow">歷史正史結局｜True Ending</div>
+    <div class="hero">
+      <h1>沒有土地，哪有文學</h1>
+      <p>跨越語言與時代的台灣文學拓荒者</p>
+    </div>
+    <p class="memory stagger-line" style="animation-delay:0.15s">「作家是時代的良心，他必須站在被壓迫者、弱小者的一邊，為他們發出不平之鳴。」</p>
+    <p class="stagger-line" style="animation-delay:0.45s">1965年11月，你在《文星》雜誌發表了〈台灣的鄉土文學〉，為戰後台灣文學點亮了一盞明燈。此後數十年間，你寫下了〈葫蘆巷春夢〉、〈羅桑榮和四個女人〉等經典小說，更在1987年獨力完成巨著<span class="term" tabindex="0" data-tip="1987年出版，台灣第一部由本土作家獨立撰寫、完整呈現台灣文學發展脈絡的斷代文學史。">《台灣文學史綱》</span>，打破了「台灣沒有自己文學史」的偏見。</p>
+    <div class="notice">
+      <strong>你的歷程與心理軌跡回顧：</strong><br>
+      • 書房探索視角：<span data-var="clue"></span><br>
+      • 1943 年抉擇：<span data-var="choice1"></span><br>
+      • 1951 年抉擇：<span data-var="choice2"></span><br>
+      • 1965 年抉擇：<span data-var="choice3"></span><br>
+      • 最終數值狀態：文學信念 <strong><span data-var="lit"></span></strong> ／ 生存警覺 <strong><span data-var="surv"></span></strong>
+    </div>
+    <p>陽光再次回到台南的書房裡。你看著桌上那張原本以為「未寫完」的稿紙——其實，你已經用一生的堅持、苦難與熱愛，為台灣寫下了最完整、最動人的一頁。</p>
+    <div class="ending">【正史結局達成：台灣文學的永恆燈塔】</div>
+    <div class="action-links">
+      <a href="#" onclick="go('P99_資料來源');return false">📚 查看資料來源與史料網址 →</a>
+      <a href="#" onclick="restartStory();return false">🔄 重新體驗故事</a>
+    </div>
+  `,
+
+  "P99_資料來源": `
+    <div class="eyebrow">References & Archives · 史料與素材出處</div>
+    <h2>參考文獻與資料來源</h2>
+    <p>本互動文學作品之歷史年表、時代背景與葉石濤先生生平事蹟，主要參考以下官方館藏與研究資料庫；音效素材取自免版稅音效庫：</p>
+    <ul class="source-list">
+      <li>
+        <strong>1. 國立臺灣文學館｜葉石濤數位主題館（葉石濤年表與作品導讀）</strong>
+        <a class="source-url" href="https://cws.nmtl.gov.tw/home/zh-tw/chronology/564723" target="_blank" rel="noopener noreferrer">https://cws.nmtl.gov.tw/home/zh-tw/chronology/564723</a>
+      </li>
+      <li>
+        <strong>2. 臺南市政府文化局｜葉石濤文學紀念館（生平大事記與府城文學地景）</strong>
+        <a class="source-url" href="https://culture.tainan.gov.tw/theme/tacha/index?Parser=99,47,313,297" target="_blank" rel="noopener noreferrer">https://culture.tainan.gov.tw/theme/tacha/index?Parser=99,47,313,297</a>
+      </li>
+      <li>
+        <strong>3. 國立臺灣文學館｜臺灣現當代作家研究資料彙編：葉石濤</strong>
+        <a class="source-url" href="https://www.nmtl.gov.tw/" target="_blank" rel="noopener noreferrer">https://www.nmtl.gov.tw/</a>
+      </li>
+      <li>
+        <strong>4. 國家人權記憶庫｜白色恐怖受難者檔案：葉石濤（1951年案情史料）</strong>
+        <a class="source-url" href="https://memory.nhrm.gov.tw/" target="_blank" rel="noopener noreferrer">https://memory.nhrm.gov.tw/</a>
+      </li>
+      <li>
+        <strong>5. 文化部｜臺灣大百科全書：葉石濤與《台灣文學史綱》詞條</strong>
+        <a class="source-url" href="https://nrch.culture.tw/" target="_blank" rel="noopener noreferrer">https://nrch.culture.tw/</a>
+      </li>
+      <li>
+        <strong>6. Pixabay｜免版稅音效素材庫（Sound Effects）</strong>
+        <a class="source-url" href="https://pixabay.com/" target="_blank" rel="noopener noreferrer">https://pixabay.com/</a>
+      </li>
+    </ul>
+    <div class="notice">
+      <strong>學術倫理與改編聲明：</strong>本作品為教學與互動體驗設計，部分對話、書房物件線索與平行時空結局為戲劇化改編；真實歷史請以上述國家級文學館與人權檔案館之史料為準。
+    </div>
+    <div class="action-links">
+      <a href="#" onclick="goBack();return false">← 返回剛才的結局頁面</a>
+      <a href="#" onclick="restartStory();return false">🔄 回到故事起點</a>
+    </div>
+  `
+};
+
+// 遊戲核心狀態
+let st = {
+  clue: '',
+  cluesFound: [],
+  choice1: '',
+  choice2: '',
+  choice3: '',
+  lit: 50,
+  surv: 50
+};
+
+// 跨輪次保存的已解鎖節點與結局（使用 localStorage 離線保存）
+let unlockedNodes = new Set(JSON.parse(localStorage.getItem('yst_unlocked_nodes') || '["Start"]'));
+let unlockedEndings = new Set(JSON.parse(localStorage.getItem('yst_unlocked_endings') || '[]'));
+
+let historyStack = [];
+let isTransitioning = false;
+
+function saveProgress(passageName) {
+  unlockedNodes.add(passageName);
+  if (passageName.startsWith('End_')) {
+    unlockedEndings.add(passageName);
+  }
+  localStorage.setItem('yst_unlocked_nodes', JSON.stringify([...unlockedNodes]));
+  localStorage.setItem('yst_unlocked_endings', JSON.stringify([...unlockedEndings]));
+  const countEl = document.getElementById('ending-count');
+  if (countEl) countEl.textContent = unlockedEndings.size;
+}
+
+function clampStat(val) {
+  return Math.max(0, Math.min(100, val));
+}
+
+function updateStatsUI(deltaLit = 0, deltaSurv = 0) {
+  document.getElementById('bar-literary').style.width = st.lit + '%';
+  document.getElementById('val-literary').textContent = st.lit;
+  document.getElementById('bar-survival').style.width = st.surv + '%';
+  document.getElementById('val-survival').textContent = st.surv;
+
+  showDelta('delta-literary', deltaLit);
+  showDelta('delta-survival', deltaSurv);
+}
+
+function showDelta(elId, delta) {
+  const el = document.getElementById(elId);
+  if (!el || !delta) return;
+  el.textContent = (delta > 0 ? '+' : '') + delta;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+/* P01 書房自由探索互動 */
+function inspectClue(key) {
+  const item = CLUE_DATA[key];
+  if (!item) return;
+
+  const isFirstTime = !st.cluesFound.includes(key);
+  if (isFirstTime) {
+    st.cluesFound.push(key);
+    st.lit = clampStat(st.lit + item.lit);
+    st.surv = clampStat(st.surv + item.surv);
+    updateStatsUI(item.lit, item.surv);
+    st.clue = st.cluesFound.map(k => CLUE_DATA[k].badge).join('、');
+  }
+
+  // 更新視覺狀態
+  const viewer = document.getElementById('clue-viewer');
+  if (viewer) {
+    viewer.innerHTML = `<h3 style="margin-bottom:0.4em; font-size:1.05em;">${item.title}</h3>${item.text}`;
+  }
+  const badge = document.getElementById('badge-' + key);
+  if (badge) {
+    badge.classList.add('active');
+    badge.textContent = `✓ ${item.badge}`;
+  }
+  const hs = document.getElementById('hs-' + key);
+  if (hs) hs.classList.add('collected');
+
+  // 若集齊三項線索，給予額外「全視角洞察」彩蛋提示
+  if (st.cluesFound.length === 3) {
+    const nextArea = document.getElementById('p01-next-area');
+    if (nextArea && !document.getElementById('all-clues-bonus')) {
+      const bonus = document.createElement('div');
+      bonus.id = 'all-clues-bonus';
+      bonus.className = 'notice';
+      bonus.innerHTML = '<strong>✨ 全視角洞察解鎖：</strong>你細讀了書房裡的所有舊物，同時具備了謹慎、土地關懷與文學表達的完整視野。';
+      nextArea.prepend(bonus);
+    }
+  }
+}
+
+/* 非正史結局對照面板展開 */
+function toggleCompare(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.toggle('open');
+  btn.querySelector('span:last-child').textContent = isOpen ? '▲' : '▼';
+}
+
+/* 歷史分支地圖渲染與回溯 */
+function toggleMapModal(open) {
+  const modal = document.getElementById('map-modal');
+  if (!modal) return;
+  if (open) {
+    renderBranchMap();
+    modal.classList.add('open');
+  } else {
+    modal.classList.remove('open');
+  }
+}
+
+function renderBranchMap() {
+  const container = document.getElementById('map-content');
+  if (!container) return;
+
+  const eras = [
+    {
+      label: '序幕 & 第一幕｜1943 年 · 皇民化與戰火',
+      checkpoints: [
+        { id: 'P01_書房線索', title: '序幕：台南舊書房' },
+        { id: 'P02_1943抉擇', title: '1943 十字路口抉擇點' }
+      ],
+      endings: ENDING_META.filter(e => e.era === '1943')
+    },
+    {
+      label: '第二幕｜1951 年 · 白色恐怖時期',
+      checkpoints: [
+        { id: 'P03_1951抉擇', title: '1951 鐵窗與沉默抉擇點' }
+      ],
+      endings: ENDING_META.filter(e => e.era === '1951')
+    },
+    {
+      label: '第三幕｜1965 年 · 戰後復出與台灣文學史觀',
+      checkpoints: [
+        { id: 'P04_1965抉擇', title: '1965 左營重新出發抉擇點' }
+      ],
+      endings: ENDING_META.filter(e => e.era === '1965')
+    }
+  ];
+
+  container.innerHTML = eras.map(g => {
+    const cpHtml = g.checkpoints.map(cp => {
+      const isUnlocked = unlockedNodes.has(cp.id);
+      return isUnlocked
+        ? `<span class="map-pill unlocked" onclick="jumpToCheckpoint('${cp.id}')">↺ 回到：${cp.title}</span>`
+        : `<span class="map-pill">🔒 ${cp.title}</span>`;
+    }).join('');
+
+    const endHtml = g.endings.map(end => {
+      const isUnlocked = unlockedEndings.has(end.id);
+      const cls = `map-pill ${end.isTrue ? 'true-end' : ''} ${isUnlocked ? 'unlocked' : ''}`;
+      return isUnlocked
+        ? `<span class="${cls}" onclick="jumpToCheckpoint('${end.id}')">✓ ${end.title}</span>`
+        : `<span class="${cls}">？ 未解鎖結局</span>`;
+    }).join('');
+
+    return `
+      <div class="map-era-group">
+        <strong style="color:#f0d2a4; font-size:0.95em;">${g.label}</strong>
+        <div class="map-node-row">${cpHtml}</div>
+        <div class="map-node-row">${endHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function jumpToCheckpoint(passageId) {
+  toggleMapModal(false);
+  go(passageId);
+}
+
+function updateNavButtons() {
+  const backBtn = document.getElementById('btn-back');
+  if (backBtn) backBtn.disabled = historyStack.length <= 1;
+}
+
+function renderPassageContent(container, name) {
+  container.innerHTML = ps[name] || '<p>找不到頁面</p>';
+  container.querySelectorAll('[data-var]').forEach(e => {
+    const val = st[e.dataset.var];
+    e.textContent = (val !== undefined && val !== '') ? val : '未特別檢視';
+  });
+  saveProgress(name);
+}
+
+function transitionTo(name, direction = 'forward', isInitial = false) {
+  const gameEl = document.getElementById('game');
+  if (!gameEl) return;
+
+  if (isInitial) {
+    renderPassageContent(gameEl, name);
+    updateNavButtons();
+    updateStatsUI();
+    return;
+  }
+
+  isTransitioning = true;
+  const outClass = direction === 'forward' ? 'anim-out-left' : 'anim-out-right';
+  const inClass  = direction === 'forward' ? 'anim-in-right' : 'anim-in-left';
+
+  gameEl.classList.remove('anim-out-left', 'anim-in-right', 'anim-out-right', 'anim-in-left');
+  void gameEl.offsetWidth;
+  gameEl.classList.add(outClass);
+
+  setTimeout(() => {
+    // 節點畫面啟動時播放對應音效
+    playNodeAudio(name);
+
+    renderPassageContent(gameEl, name);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    gameEl.classList.remove(outClass);
+    void gameEl.offsetWidth;
+    gameEl.classList.add(inClass);
+    updateNavButtons();
+
+    setTimeout(() => {
+      gameEl.classList.remove(inClass);
+      isTransitioning = false;
+    }, 420);
+  }, 320);
+}
+
+function go(name, changes, statDelta = null) {
+  if (isTransitioning) return;
+
+  if (changes) {
+    for (const [k, v] of changes) {
+      st[k] = v;
+    }
+  }
+
+  let dLit = 0, dSurv = 0;
+  if (statDelta) {
+    dLit = statDelta.lit || 0;
+    dSurv = statDelta.surv || 0;
+    st.lit = clampStat(st.lit + dLit);
+    st.surv = clampStat(st.surv + dSurv);
+  }
+  updateStatsUI(dLit, dSurv);
+
+  if (name === 'Start') {
+    st = { clue: '', cluesFound: [], choice1: '', choice2: '', choice3: '', lit: 50, surv: 50 };
+    historyStack = [{ name: 'Start', state: JSON.parse(JSON.stringify(st)) }];
+    updateStatsUI();
+    transitionTo('Start', 'backward');
+    return;
+  }
+
+  historyStack.push({ name, state: JSON.parse(JSON.stringify(st)) });
+  transitionTo(name, 'forward');
+}
+
+function goBack() {
+  if (isTransitioning || historyStack.length <= 1) return;
+  historyStack.pop();
+  const prev = historyStack[historyStack.length - 1];
+  st = JSON.parse(JSON.stringify(prev.state));
+  updateStatsUI();
+  transitionTo(prev.name, 'backward');
+}
+
+function restartStory() {
+  if (isTransitioning) return;
+  if (historyStack.length === 1 && historyStack[0].name === 'Start') return;
+  go('Start');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  historyStack = [{ name: 'Start', state: JSON.parse(JSON.stringify(st)) }];
+  transitionTo('Start', 'forward', true);
+});
+</script>
+</body>
+</html>
