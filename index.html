@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>未寫完的那一頁｜葉石濤互動視覺小說（HCI 升級版 v3.9 RWD）</title>
+<title>未寫完的那一頁｜葉石濤互動視覺小說（HCI 極速響應版）</title>
 <style>
 :root {
   --bg-dark: #13161c;
@@ -61,7 +61,7 @@ button { font-family: inherit; }
 }
 .rotate-card {
   max-width: 340px;
-  background: rgba(27, 32, 40, 0.9);
+  background: rgba(27, 32, 40, 0.94);
   border: 1px solid rgba(244, 201, 136, 0.4);
   border-radius: 18px;
   padding: 2.2em 1.6em;
@@ -98,27 +98,14 @@ button { font-family: inherit; }
   border-radius: 50%;
   border: 1.5px solid rgba(244, 201, 136, 0.7);
 }
-.phone-icon span {
-  font-size: 1.3em;
-  color: var(--accent-glow);
-}
+.phone-icon span { font-size: 1.3em; color: var(--accent-glow); }
 @keyframes rotatePhone {
   0%, 20% { transform: rotate(0deg); }
   50%, 80% { transform: rotate(-90deg); }
   100% { transform: rotate(0deg); }
 }
-.rotate-card h2 {
-  color: var(--accent-glow);
-  font-size: 1.35em;
-  margin: 0 0 0.45em;
-  letter-spacing: 0.08em;
-}
-.rotate-card p {
-  color: var(--text-muted);
-  font-size: 0.92em;
-  line-height: 1.7;
-  margin: 0;
-}
+.rotate-card h2 { color: var(--accent-glow); font-size: 1.35em; margin: 0 0 0.45em; letter-spacing: 0.08em; }
+.rotate-card p { color: var(--text-muted); font-size: 0.92em; line-height: 1.7; margin: 0; }
 .rotate-badge {
   display: inline-block;
   margin-top: 1.2em;
@@ -130,18 +117,15 @@ button { font-family: inherit; }
   border-radius: 99px;
 }
 
-/* 當遊戲進行中且裝置為直立手機／窄螢幕時，顯示橫放提示 */
 @media screen and (orientation: portrait) and (max-width: 900px) {
-  body.game #rotate-overlay {
-    display: flex;
-  }
+  body.game #rotate-overlay { display: flex; }
 }
 
 /* ========== 頂部列 ========== */
 #topbar {
   position: sticky; top: 0; z-index: 100;
   height: var(--topbar-h);
-  background: rgba(19,22,28,.9);
+  background: rgba(19,22,28,.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(244,201,136,.16);
   padding: 0 1.2em;
@@ -222,7 +206,6 @@ button { font-family: inherit; }
 
 /* ========== 主舞台：撐滿螢幕 ========== */
 #col { width: 100%; padding: 12px 16px; will-change: transform, opacity; }
-/* 舞台固定 16:9，與插圖同比例 → 圖片完整顯示不裁切；寬高取「螢幕放得下的最大值」 */
 .scene-wrap {
   position: relative; margin: 0 auto; aspect-ratio: 16 / 9;
   width: min(100%, calc((100dvh - var(--topbar-h) - 24px) * 16 / 9));
@@ -243,11 +226,11 @@ button { font-family: inherit; }
   top:  calc((100cqh - max(100cqh, calc(100cqw / var(--ar, 1.5)))) * var(--fy, .8));
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  transition: filter .9s ease;
+  transition: filter .6s ease;
 }
 #scene-svg, #scene-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.scene-tint  { position: absolute; inset: 0; pointer-events: none; transition: background .9s ease; }
-.scene-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(8,9,12,.8) 0%, rgba(8,9,12,0) 40%); transition: opacity .5s; }
+.scene-tint  { position: absolute; inset: 0; pointer-events: none; transition: background .6s ease; }
+.scene-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(8,9,12,.8) 0%, rgba(8,9,12,0) 40%); transition: opacity .4s; }
 .scene-wrap.in-interact .scene-shade { opacity: .2; }
 
 /* 色調 */
@@ -265,7 +248,7 @@ button { font-family: inherit; }
 
 .scene-label {
   position: absolute; top: 14px; left: 14px; z-index: 7;
-  background: rgba(23,27,34,.86);
+  background: rgba(23,27,34,.88);
   border: 1px solid #a88b65; border-radius: 7px;
   padding: 2px 12px; font-size: .8em;
 }
@@ -273,11 +256,11 @@ button { font-family: inherit; }
   position: absolute; top: 58px; right: 16px; z-index: 7;
   border: 2px solid #9ee2fa; color: #9ee2fa;
   padding: 2px 12px; border-radius: 6px; font-size: .8em; letter-spacing: .2em;
-  transform: rotate(4deg); background: rgba(10,20,30,.6);
+  transform: rotate(4deg); background: rgba(10,20,30,.72);
 }
 .replay-btn {
   position: absolute; right: 14px; top: 14px; z-index: 9;
-  background: rgba(20,22,28,.82); color: var(--text-muted);
+  background: rgba(20,22,28,.86); color: var(--text-muted);
   border: 1px solid rgba(255,255,255,.2); border-radius: 99px;
   padding: 3px 12px; font-size: .78em; cursor: pointer;
   opacity: 0; pointer-events: none; transition: opacity .3s;
@@ -295,7 +278,7 @@ button { font-family: inherit; }
 .title-overlay h1 { font-size: clamp(2em, 6vw, 4.6em); color: #f6dcb0; margin: .15em 0 .1em; letter-spacing: .12em; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
 .title-overlay > p { margin: 0 0 1.2em; color: #e3d6c2; font-size: 1.05em; }
 .guide-chips { display: flex; flex-wrap: wrap; gap: .6em; justify-content: center; margin: 1.5em 0 .6em; }
-.guide-chips span { background: rgba(10,12,16,.6); border: 1px solid rgba(244,201,136,.25); border-radius: 99px; padding: .3em .9em; font-size: .82em; color: #ddd3c3; }
+.guide-chips span { background: rgba(10,12,16,.75); border: 1px solid rgba(244,201,136,.25); border-radius: 99px; padding: .3em .9em; font-size: .82em; color: #ddd3c3; }
 .fine { font-size: .76em; color: #9c9384; margin: 0; }
 
 /* ========== 對話框 ========== */
@@ -304,7 +287,7 @@ button { font-family: inherit; }
   transform: translateX(-50%);
   width: min(92%, 1180px);
   z-index: 8;
-  background: rgba(14,16,21,.88);
+  background: rgba(14,16,21,.92);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(244,201,136,.35);
   border-radius: 14px;
@@ -359,14 +342,14 @@ button { font-family: inherit; }
 @keyframes drift { from { transform: translateY(0); opacity: 0; } 20% { opacity: .6; } to { transform: translateY(260px); opacity: 0; } }
 
 /* ========== 畫面內的互動層 ========== */
-#panel { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+#panel { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
 #panel.show { opacity: 1; }
 #panel.show .layer-top, #panel.show .layer-center { pointer-events: auto; }
 .layer-top {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   max-width: calc(100% - 340px);
   display: flex; align-items: center; gap: .7em; flex-wrap: wrap; justify-content: center;
-  background: rgba(14,16,21,.85); backdrop-filter: blur(6px);
+  background: rgba(14,16,21,.9); backdrop-filter: blur(6px);
   border: 1px solid rgba(244,201,136,.3); border-radius: 16px;
   padding: .4em .6em .4em 1.1em;
   font-size: .88em;
@@ -376,24 +359,24 @@ button { font-family: inherit; }
 .layer-center {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(ellipse at center, rgba(8,9,12,.5) 0%, rgba(8,9,12,.25) 75%);
+  background: radial-gradient(ellipse at center, rgba(8,9,12,.55) 0%, rgba(8,9,12,.3) 75%);
   padding: 4.2em 2.5em 1.8em; overflow-y: auto;
 }
 .layer-center > .inner { width: min(100%, 760px); margin: auto; }
 
 /* 視覺小說式選項（畫面中央直排） */
 .stack-prompt { text-align: center; color: #e9dfcd; font-size: 1.02em; margin: 0 0 .8em; letter-spacing: .08em; }
-.choice-stack { display: flex; flex-direction: column; gap: 12px; animation: rise .5s ease; }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.choice-stack { display: flex; flex-direction: column; gap: 12px; animation: rise .45s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .stack-choice {
   text-align: left; color: inherit; font-size: 1em; line-height: 1.55;
-  background: rgba(22,25,31,.92);
+  background: rgba(22,25,31,.94);
   border: 1px solid #736048; border-radius: 12px;
   padding: .8em 1.3em; cursor: pointer;
   display: grid; grid-template-columns: 1fr auto; gap: .15em 1em; align-items: center;
   transition: transform .2s, border-color .2s, background .2s, box-shadow .2s;
 }
-.stack-choice:hover { transform: translateX(6px); border-color: var(--accent); background: rgba(44,38,30,.95); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.stack-choice:hover { transform: translateX(6px); border-color: var(--accent); background: rgba(44,38,30,.96); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 .stack-choice .q { font-size: 1.12em; color: #f6dcb0; font-weight: bold; }
 .stack-choice .d { grid-column: 1; font-size: .85em; color: #cfc6b6; }
 .stack-choice .go { grid-row: 1 / span 2; grid-column: 2; color: var(--accent); opacity: .5; font-size: 1.3em; transition: opacity .2s, transform .2s; }
@@ -409,7 +392,7 @@ button { font-family: inherit; }
 .cta:hover { background: rgba(244,201,136,.32); transform: translateY(-2px); }
 .cta.big { font-size: 1.1em; padding: .7em 2em; }
 .cta.sm { font-size: .88em; padding: .35em .95em; }
-.ghost { background: rgba(14,16,21,.85); border: 1px solid rgba(255,255,255,.22); color: var(--text-muted); }
+.ghost { background: rgba(14,16,21,.9); border: 1px solid rgba(255,255,255,.22); color: var(--text-muted); }
 .ghost:hover { border-color: var(--accent); color: var(--accent); }
 .center { text-align: center; }
 .action-links { display: flex; flex-wrap: wrap; gap: .7em; justify-content: center; margin-top: 1.2em; }
@@ -419,11 +402,11 @@ button { font-family: inherit; }
 .cbadge.active { border: 1px solid #f4c988; background: rgba(244,201,136,.14); color: #f4c988; }
 
 /* ========== 結局卡片 ========== */
-.end-left { display: table; margin: -.2em auto 0; color: #d8cfbf; font-size: .82em; background: rgba(14,16,21,.75); padding: 0 .9em; border-radius: 99px; }
+.end-left { display: table; margin: -.2em auto 0; color: #d8cfbf; font-size: .82em; background: rgba(14,16,21,.82); padding: 0 .9em; border-radius: 99px; }
 @keyframes flipIn { from { transform: perspective(800px) rotateY(80deg) scale(.9); opacity: 0; } to { none; opacity: 1; } }
 @keyframes shine { 0% { transform: translateX(-60%); } 60%,100% { transform: translateX(60%); } }
 
-.history-compare { max-width: 640px; margin: .8em auto 0; border: 1px solid rgba(126,200,227,.35); border-radius: 10px; background: rgba(20,30,38,.85); overflow: hidden; }
+.history-compare { max-width: 640px; margin: .8em auto 0; border: 1px solid rgba(126,200,227,.35); border-radius: 10px; background: rgba(20,30,38,.9); overflow: hidden; }
 .compare-toggle { width: 100%; background: transparent; border: none; color: #9ad8ee; font-size: .9em; font-weight: bold; padding: .7em 1.1em; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
 .compare-toggle:hover { background: rgba(126,200,227,.08); }
 .compare-body { display: none; padding: 0 1.1em 1em; font-size: .88em; color: #d7e3ea; border-top: 1px dashed rgba(126,200,227,.25); }
@@ -439,7 +422,7 @@ button { font-family: inherit; }
 .timeline span { color: #d8cfbf; }
 
 /* ========== 結局：人物卡 + 結局資訊 ========== */
-.layer-center.end-wrap { padding: 3.2em 2.2em 1.5em; overflow: hidden; background: radial-gradient(ellipse at center, rgba(8,9,12,.62) 0%, rgba(8,9,12,.4) 80%); }
+.layer-center.end-wrap { padding: 3.2em 2.2em 1.5em; overflow: hidden; background: radial-gradient(ellipse at center, rgba(8,9,12,.66) 0%, rgba(8,9,12,.45) 80%); }
 .end-layout { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3.5cqw, 54px); width: 100%; height: 100%; }
 .char-card {
   position: relative; flex: none;
@@ -457,11 +440,11 @@ button { font-family: inherit; }
 .char-card.true .cc-fallback { background: radial-gradient(circle at 50% 35%, rgba(255,217,143,.3), transparent 60%), linear-gradient(170deg, #3b2f22, #17130f); }
 .cc-fallback .ic { font-size: clamp(42px, 11cqh, 92px); filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
 .cc-fallback small { color: #8d98a3; font-size: .7em; letter-spacing: .1em; }
-.cc-tag, .cc-era { position: absolute; top: 10px; z-index: 2; font-size: .7em; padding: 2px 9px; border-radius: 99px; background: rgba(10,14,18,.78); }
+.cc-tag, .cc-era { position: absolute; top: 10px; z-index: 2; font-size: .7em; padding: 2px 9px; border-radius: 99px; background: rgba(10,14,18,.84); }
 .cc-tag { left: 10px; color: #9ee2fa; border: 1px solid rgba(126,200,227,.6); letter-spacing: .1em; }
 .char-card.true .cc-tag { color: #ffd98f; border-color: rgba(255,217,143,.7); }
 .cc-era { right: 10px; color: #d8cfbf; border: 1px solid rgba(255,255,255,.2); }
-.cc-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 3.2em 1em .95em; background: linear-gradient(to top, rgba(9,11,15,.96) 58%, rgba(9,11,15,0)); }
+.cc-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 3.2em 1em .95em; background: linear-gradient(to top, rgba(9,11,15,.97) 58%, rgba(9,11,15,0)); }
 .cc-name { font-size: clamp(14px, 2.6cqh, 22px); font-weight: bold; color: #eef7fb; line-height: 1.35; margin-bottom: .45em; text-align: center; }
 .char-card.true .cc-name { color: #fde7bd; }
 .cc-stat { display: grid; grid-template-columns: auto 1fr 2.2em; gap: .5em; align-items: center; font-size: clamp(10px, 1.8cqh, 14px); color: #cfc6b6; margin-top: .25em; }
@@ -477,7 +460,7 @@ button { font-family: inherit; }
 .end-info .history-compare { margin: .8em 0 0; max-width: none; }
 .end-info .action-links { justify-content: flex-start; margin-top: 1em; }
 .end-info .recap-h { text-align: left; margin: .8em 0 .5em; }
-.end-info .timeline { background: rgba(12,14,18,.72); border: 1px solid rgba(244,201,136,.2); border-radius: 12px; padding: .7em .4em .6em; }
+.end-info .timeline { background: rgba(12,14,18,.8); border: 1px solid rgba(244,201,136,.2); border-radius: 12px; padding: .7em .4em .6em; }
 .end-info .timeline::before { top: calc(.7em + 8px); }
 
 /* 資料來源頁（不在場景內） */
@@ -502,7 +485,7 @@ blockquote { color: #f6ddba; border-left: 3px solid #ad8555; margin: 1em 0; padd
 @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ========== Modal ========== */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(8,10,14,.78); backdrop-filter: blur(5px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 1em; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(8,10,14,.84); backdrop-filter: blur(5px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 1em; }
 .modal-backdrop.open { display: flex; }
 .modal-box { background: #1b2028; border: 1px solid #786043; border-radius: 14px; max-width: 720px; width: 100%; max-height: 86dvh; overflow-y: auto; padding: 1.5em 1.7em; box-shadow: 0 24px 60px rgba(0,0,0,.8); animation: pop .25s ease; }
 .modal-box.narrow { max-width: 540px; }
@@ -524,8 +507,20 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
 /* ========== 轉場 ========== */
 @keyframes fadeOut { to { opacity: 0; } }
 @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-.anim-out { animation: fadeOut .3s ease forwards; }
-.anim-in  { animation: fadeIn .45s ease forwards; }
+.anim-out { animation: fadeOut .26s ease forwards; }
+.anim-in  { animation: fadeIn .36s ease forwards; }
+
+/* ========== 觸控裝置效能優化：關閉高耗能毛玻璃 ========== */
+@media (hover: none) and (pointer: coarse) {
+  #rotate-overlay,
+  #topbar,
+  .dialog,
+  .layer-top,
+  .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
 
 /* ========== 平板與小筆電 RWD ========== */
 @media (max-width: 1100px) {
@@ -534,7 +529,7 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .layer-top { max-width: calc(100% - 32px); top: 48px; }
 }
 
-/* ========== 手機橫向模式最佳化 (高度較窄的橫螢幕) ========== */
+/* ========== 手機橫向模式最佳化 ========== */
 @media (max-height: 520px) and (orientation: landscape) {
   :root { --topbar-h: 42px; }
   body { font-size: 14px; line-height: 1.55; }
@@ -552,7 +547,6 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .replay-btn { top: 8px; right: 10px; font-size: .75em; padding: 2px 9px; }
   .parallel-stamp { top: 38px; right: 12px; font-size: .72em; padding: 1px 8px; }
 
-  /* 標題畫面精簡 */
   .title-overlay .eyebrow { font-size: .78em; }
   .title-overlay h1 { font-size: clamp(1.7em, 4.8vw, 2.6em); margin: .08em 0; }
   .title-overlay > p { margin: 0 0 .6em; font-size: .95em; }
@@ -561,7 +555,6 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .guide-chips span { padding: .2em .7em; font-size: .76em; }
   .fine { font-size: .72em; }
 
-  /* 對話框緊湊排版 */
   .dialog {
     bottom: 2.5%;
     width: min(94%, 1180px);
@@ -574,7 +567,6 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .dlg-meta { top: 4px; right: 9px; font-size: .7em; }
   .dlg-next { right: 11px; bottom: 5px; font-size: .78em; }
 
-  /* 互動層與選項列表 */
   .layer-top { top: 36px; padding: .25em .5em .25em .85em; font-size: .82em; border-radius: 12px; }
   .layer-center { padding: 2.6em 1.4em .8em; }
   .stack-prompt { margin: 0 0 .45em; font-size: .95em; }
@@ -584,7 +576,6 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .stack-choice .d { font-size: .82em; line-height: 1.4; }
   .stack-choice .go { font-size: 1.1em; }
 
-  /* 結局畫面橫向適配 */
   .layer-center.end-wrap { padding: 2.3em 1.2em .8em; }
   .end-layout { gap: 14px; }
   .char-card { height: min(84cqh, 300px); border-radius: 12px; }
@@ -597,7 +588,6 @@ button.map-pill.unlocked:hover { background: rgba(244,201,136,.18); }
   .end-info .action-links { margin-top: .6em; gap: .5em; }
   .cta, .ghost { padding: .38em .95em; font-size: .86em; }
 
-  /* Modal 緊湊化 */
   .modal-box { padding: 1em 1.2em; max-height: 90dvh; }
   .path-q { font-size: 1.12em; }
 }
@@ -733,10 +723,9 @@ function toggleFullscreen() {
   else document.exitFullscreen && document.exitFullscreen();
 }
 
-/* ================= 音效 =================
-   所有選擇一律播放翻頁聲，不用聲音暗示「選對／選錯」 */
+/* ================= 音效 ================= */
 const SFX = { page_flip: new Audio('audio/page_flip.mp3') };
-SFX.page_flip.preload = 'auto';
+SFX.page_flip.preload = 'none';
 SFX.page_flip.volume = 0.6;
 let isMuted = store.get('yst_muted', false);
 function stopAll() { Object.values(SFX).forEach(a => { a.pause(); a.currentTime = 0; }); }
@@ -746,7 +735,7 @@ function playNodeAudio() {
   SFX.page_flip.play().catch(() => {});
 }
 
-/* ================= 背景音樂 ================= */
+/* ================= 背景音樂（延遲啟動，不阻塞首頁載入） ================= */
 const Music = (() => {
   const TRACKS = {
     prologue: { chords: [[53,57,60,64],[50,53,57,64],[46,50,53,57],[48,52,55,62]], scale: [65,67,69,72,74,76],
@@ -762,27 +751,9 @@ const Music = (() => {
     true:     { chords: [[50,57,62,66],[45,52,57,61],[47,54,59,62],[43,50,55,59]], scale: [74,76,78,81,83,86],
                 wave: 'triangle', cutoff: 2000, dur: 4.8, plink: [1.2, 3], drone: 38, vol: 1 }
   };
-  const FILE_EXTS = ['.mp3', '.ogg', '.wav', '.m4a'];
-  const files = {};
   let ctx = null, master = null, cur = null, want = 'prologue';
   let on = store.get('yst_music', true);
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-
-  function probeFile(url) {
-    return new Promise(res => {
-      const a = new Audio();
-      const t = setTimeout(() => res(false), 3000);
-      a.oncanplaythrough = () => { clearTimeout(t); res(true); };
-      a.onerror = () => { clearTimeout(t); res(false); };
-      a.preload = 'auto'; a.src = url;
-    });
-  }
-  async function probeAll() {
-    await Promise.all(Object.keys(TRACKS).map(async k => {
-      files[k] = null;
-      for (const e of FILE_EXTS) { if (await probeFile(`audio/bgm_${k}${e}`)) { files[k] = `audio/bgm_${k}${e}`; return; } }
-    }));
-  }
 
   function startSynth(name) {
     const T = TRACKS[name], now = ctx.currentTime;
@@ -837,27 +808,13 @@ const Music = (() => {
     return inst;
   }
 
-  function startFile(name, url) {
-    const a = new Audio(url); a.loop = true; a.volume = 0;
-    a.play().catch(() => {});
-    const inst = { name, alive: true };
-    const target = .45;
-    let fade = setInterval(() => { a.volume = Math.min(target, a.volume + .02); if (a.volume >= target) clearInterval(fade); }, 80);
-    inst.stop = () => {
-      inst.alive = false; clearInterval(fade);
-      fade = setInterval(() => { a.volume = Math.max(0, a.volume - .025); if (a.volume <= 0) { clearInterval(fade); a.pause(); } }, 80);
-    };
-    return inst;
-  }
-
   function apply() {
     if (!on || !ctx) { if (cur) { cur.stop(); cur = null; } return; }
     if (cur && cur.name === want) return;
     if (cur) cur.stop();
-    cur = files[want] ? startFile(want, files[want]) : startSynth(want);
+    cur = startSynth(want);
   }
   return {
-    probeAll,
     unlock() {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -869,9 +826,7 @@ const Music = (() => {
     },
     set(track) { if (TRACKS[track]) { want = track; apply(); } },
     toggle() { on = !on; store.set('yst_music', on); apply(); renderMusicBtn(); },
-    get on() { return on; },
-    get current() { return cur ? cur.name : null; },
-    get source() { return cur ? (files[cur.name] || 'synth') : null; }
+    get on() { return on; }
   };
 })();
 function renderMusicBtn() { $('btn-music').textContent = Music.on ? '🎵 音樂：開' : '🎵 音樂：關'; }
@@ -916,94 +871,60 @@ function openGlossary() {
   $('gloss-modal').classList.add('open');
 }
 
-/* ================= 場景素材 ================= */
-const SVG_AIR = `<svg viewBox="0 0 1500 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
- <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f1d"/><stop offset=".62" stop-color="#1d2338"/><stop offset="1" stop-color="#6a3a27"/></linearGradient>
- <linearGradient id="beamA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff4d2" stop-opacity=".5"/><stop offset="1" stop-color="#fff4d2" stop-opacity="0"/></linearGradient>
- <radialGradient id="fireA" cx=".78" cy="1" r=".55"><stop offset="0" stop-color="#ff7a3c" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1500" height="1000" fill="url(#skyA)"/>
-<rect width="1500" height="1000" fill="url(#fireA)"/>
-<g fill="#e9e3d0" opacity=".7"><circle cx="120" cy="90" r="1.6"/><circle cx="380" cy="160" r="1.2"/><circle cx="560" cy="70" r="1.8"/><circle cx="900" cy="120" r="1.3"/><circle cx="1180" cy="60" r="1.6"/><circle cx="1360" cy="190" r="1.1"/><circle cx="760" cy="230" r="1"/><circle cx="240" cy="260" r="1.2"/></g>
-<polygon class="beam b1" points="300,1000 340,1000 640,0 470,0" fill="url(#beamA)"/>
-<polygon class="beam b2" points="1100,1000 1140,1000 1010,0 850,0" fill="url(#beamA)"/>
-<g fill="#0b0d14" opacity=".85"><path d="M520 210 l40 6 l-40 6 l8 -6z"/><path d="M610 250 l30 4 l-30 4 l6 -4z"/><path d="M980 180 l36 5 l-36 5 l7 -5z"/></g>
-<path fill="#06080d" d="M0 1000 V860 H70 V815 H140 V850 H200 V780 L215 765 L230 780 V850 H300 V800 H380 V835 H450 V775 H520 V825 H600 V720 H700 V560 H716 V470 L736 430 L750 370 L764 430 L784 470 V560 H800 V720 H900 V790 H970 V745 H1050 V820 H1120 V770 H1200 V830 H1270 V790 H1350 V845 H1420 V805 H1500 V1000 Z"/>
-<g fill="#ffcf7a" opacity=".75"><rect x="90" y="830" width="10" height="12"/><rect x="320" y="815" width="9" height="11"/><rect x="470" y="790" width="10" height="12"/><rect x="740" y="600" width="12" height="16"/><rect x="990" y="760" width="10" height="12"/><rect x="1225" y="845" width="9" height="11"/></g>
-<path fill="#040508" d="M0 1000 V930 L60 900 L120 930 L180 905 L250 935 L330 910 L400 940 L480 915 L560 940 L640 912 L720 938 L800 915 L880 940 L960 910 L1040 938 L1120 914 L1200 940 L1280 912 L1360 936 L1440 915 L1500 930 V1000 Z"/>
-</svg>`;
-
-const SVG_CELL = `<svg viewBox="0 0 1500 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
- <linearGradient id="wallC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3038"/><stop offset="1" stop-color="#161a20"/></linearGradient>
- <linearGradient id="lightC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4e3ff" stop-opacity=".32"/><stop offset="1" stop-color="#d4e3ff" stop-opacity="0"/></linearGradient>
- <radialGradient id="vigC" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
-</defs>
-<rect width="1500" height="1000" fill="url(#wallC)"/>
-<rect y="790" width="1500" height="210" fill="#111418"/>
-<rect x="1010" y="150" width="210" height="140" fill="#8fa6c9" opacity=".55"/>
-<g fill="#1a1e24"><rect x="1050" y="150" width="10" height="140"/><rect x="1100" y="150" width="10" height="140"/><rect x="1150" y="150" width="10" height="140"/><rect x="1200" y="150" width="10" height="140"/></g>
-<polygon points="1010,290 1220,290 960,1000 520,1000" fill="url(#lightC)"/>
-<g fill="#cfe0ff" opacity=".5"><circle class="dust" cx="900" cy="420" r="2"/><circle class="dust" cx="980" cy="520" r="1.5" style="animation-delay:-5s"/><circle class="dust" cx="830" cy="600" r="1.8" style="animation-delay:-9s"/></g>
-<g stroke="#5d6570" stroke-width="4" opacity=".6"><line x1="200" y1="330" x2="200" y2="400"/><line x1="220" y1="330" x2="220" y2="400"/><line x1="240" y1="330" x2="240" y2="400"/><line x1="260" y1="330" x2="260" y2="400"/><line x1="185" y1="390" x2="275" y2="340"/><line x1="310" y1="330" x2="310" y2="400"/><line x1="330" y1="330" x2="330" y2="400"/></g>
-<rect x="160" y="820" width="460" height="60" rx="6" fill="#262b31"/>
-<g fill="#050608"><rect x="0" y="80" width="1500" height="22"/><rect x="0" y="900" width="1500" height="22"/>
-<rect x="60" y="0" width="26" height="1000"/><rect x="250" y="0" width="26" height="1000"/><rect x="440" y="0" width="26" height="1000"/><rect x="630" y="0" width="26" height="1000"/><rect x="820" y="0" width="26" height="1000"/><rect x="1010" y="0" width="26" height="1000"/><rect x="1200" y="0" width="26" height="1000"/><rect x="1390" y="0" width="26" height="1000"/></g>
-<rect width="1500" height="1000" fill="url(#vigC)"/>
-</svg>`;
-
+/* ================= 精準場景素材（對齊 images/ 資料夾實際副檔名 + 按需預讀） ================= */
 const SCENES = {
   study: {
     img: 'images/bookshelf_1951.jpg', ar: 1.5,
-    hs: { envelope: [8, 66, 29, 18], notebook: [39, 67, 19, 23], paper: [61, 62, 34, 30] }
+    hs: { envelope: [8, 66, 29, 18], notebook: [39, 67, 19, 23], paper: [61, 62, 34, 30] },
+    next: ['images/scene_1943_taipei.png']
   },
-  taipei_1943: { img: 'images/scene_1943_taipei.jpg', ar: 16 / 9, fallback: { svg: SVG_AIR, ar: 1.5 } },
-  prison_1951: { img: 'images/scene_1951_prison.jpg', ar: 16 / 9, fallback: { svg: SVG_CELL, ar: 1.5 } },
+  taipei_1943: {
+    img: 'images/scene_1943_taipei.png', ar: 16 / 9,
+    next: ['images/end_01_tokyo.png', 'images/end_02_jungle.png', 'images/scene_1951_prison.png']
+  },
+  prison_1951: {
+    img: 'images/scene_1951_prison.png', ar: 16 / 9,
+    next: ['images/end_03_store.png', 'images/end_04_green_island.png', 'images/scene_1965_zuoying.png']
+  },
   zuoying_1965: {
-    img: 'images/scene_1965_zuoying.jpg', ar: 16 / 9,
+    img: 'images/scene_1965_zuoying.png', ar: 16 / 9,
     hs: { A: [6.5, 70.5, 27, 17], B: [37.3, 65.5, 20.5, 25.5], C: [61.8, 65.5, 35.4, 27.5] },
-    fallback: { img: 'images/bookshelf_1965.jpg', ar: 1.5, tint: '1965',
-                hs: { A: [6, 70, 28, 15], B: [37, 67, 20, 21], C: [62, 64, 37, 27] } }
+    next: ['images/end_05_award.png', 'images/end_06_ivory_tower.png', 'images/end_true_sunlight.png']
   },
-  end_tokyo:    { img: 'images/end_01_tokyo.jpg',        ar: 16 / 9, fallback: { svg: SVG_AIR, ar: 1.5 } },
-  end_jungle:   { img: 'images/end_02_jungle.jpg',       ar: 16 / 9, fallback: { svg: SVG_AIR, ar: 1.5 } },
-  end_store:    { img: 'images/end_03_store.jpg',        ar: 16 / 9, fallback: { img: 'images/bookshelf_1951.jpg', ar: 1.5 } },
-  end_island:   { img: 'images/end_04_green_island.jpg', ar: 16 / 9, fallback: { svg: SVG_CELL, ar: 1.5 } },
-  end_award:    { img: 'images/end_05_award.jpg',        ar: 16 / 9, fallback: { img: 'images/bookshelf_1965.jpg', ar: 1.5 } },
-  end_ivory:    { img: 'images/end_06_ivory_tower.jpg',  ar: 16 / 9, fallback: { img: 'images/bookshelf_1965.jpg', ar: 1.5 } },
-  end_true:     { img: 'images/end_true_sunlight.jpg',   ar: 16 / 9, fallback: { img: 'images/bookshelf_1951.jpg', ar: 1.5 } }
+  end_tokyo:    { img: 'images/end_01_tokyo.png',        ar: 16 / 9 },
+  end_jungle:   { img: 'images/end_02_jungle.png',       ar: 16 / 9 },
+  end_store:    { img: 'images/end_03_store.png',        ar: 16 / 9 },
+  end_island:   { img: 'images/end_04_green_island.png', ar: 16 / 9 },
+  end_award:    { img: 'images/end_05_award.png',        ar: 16 / 9 },
+  end_ivory:    { img: 'images/end_06_ivory_tower.png',  ar: 16 / 9 },
+  end_true:     { img: 'images/end_true_sunlight.png',   ar: 16 / 9 }
 };
-const EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.PNG', '.JPG', '.JPEG', '.WEBP'];
-const imgFound = {};
-function loadOne(url) {
-  return new Promise(res => {
-    const im = new Image();
-    const t = setTimeout(() => res(false), 4000);
-    im.onload = () => { clearTimeout(t); res(true); };
-    im.onerror = () => { clearTimeout(t); res(false); };
-    im.src = url;
-  });
-}
-async function probe(src) {
-  if (!src || src in imgFound) return;
-  const base = src.replace(/\.[a-z0-9]+$/i, ''), given = src.slice(base.length);
-  const tries = [given, ...EXTS.filter(e => e !== given)].map(e => base + e);
-  imgFound[src] = null;
-  for (const url of tries) { if (await loadOne(url)) { imgFound[src] = url; return; } }
-}
-function probeAll() {
-  const list = [];
-  Object.values(SCENES).forEach(s => { list.push(s.img); if (s.fallback && s.fallback.img) list.push(s.fallback.img); });
-  Object.values(CHAR).forEach(c => list.push(c.img));
-  return Promise.all([...new Set(list)].map(probe));
-}
-function resolveScene(key) {
-  const s = SCENES[key];
-  if (s.img && imgFound[s.img]) return { img: imgFound[s.img], ar: s.ar, hs: s.hs || {}, primary: true };
-  const f = s.fallback || {};
-  if (f.img && imgFound[f.img]) return { img: imgFound[f.img], ar: f.ar, hs: f.hs || s.hs || {}, primary: false, tint: f.tint };
-  return { svg: f.svg || '', ar: f.ar || 1.5, hs: f.hs || {}, primary: false, tint: f.tint };
+
+const CHAR = {
+  End_1943_A:    { img: 'images/char_01_tokyo.png',           icon: '🖋', era: '1950s · 東京' },
+  End_1943_B:    { img: 'images/char_02_soldier.png',         icon: '🌿', era: '1944 · 南洋' },
+  End_1951_A:    { img: 'images/char_03_merchant.png',        icon: '🧮', era: '1960 · 府城' },
+  End_1951_B:    { img: 'images/char_04_island.png',          icon: '🌊', era: '1954 · 綠島' },
+  End_1965_A:    { img: 'images/char_05_award.png',           icon: '🏆', era: '1966 · 文壇' },
+  End_1965_B:    { img: 'images/char_06_aesthete.png',        icon: '📖', era: '1970s · 書齋' },
+  End_1965_True: { img: 'images/char_true_lighthouse.png',    icon: '🕯', era: '1987 · 臺南' }
+};
+
+// 背景閒置時才預載下一幕可能用到的圖片，不阻塞當前畫面
+const prefetched = new Set();
+function prefetchImages(urls) {
+  if (!urls || !urls.length) return;
+  const run = () => {
+    urls.forEach(url => {
+      if (!url || prefetched.has(url)) return;
+      prefetched.add(url);
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = url;
+    });
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 600);
 }
 
 /* ================= 線索資料 ================= */
@@ -1023,16 +944,6 @@ const CLUE_DATA = {
     text: `<p>你在紙上反覆修改同一句話：要讓人物直接說出心聲，還是讓他在平凡生活中悄悄保存自己的信念？</p>
            <p>故事怎麼寫，有時和寫什麼一樣重要。</p>`
   }
-};
-
-const CHAR = {
-  End_1943_A:    { img: 'images/char_01_tokyo.png',      icon: '🖋', era: '1950s · 東京' },
-  End_1943_B:    { img: 'images/char_02_soldier.png',    icon: '🌿', era: '1944 · 南洋' },
-  End_1951_A:    { img: 'images/char_03_merchant.png',   icon: '🧮', era: '1960 · 府城' },
-  End_1951_B:    { img: 'images/char_04_island.png',     icon: '🌊', era: '1954 · 綠島' },
-  End_1965_A:    { img: 'images/char_05_award.png',      icon: '🏆', era: '1966 · 文壇' },
-  End_1965_B:    { img: 'images/char_06_aesthete.png',   icon: '📖', era: '1970s · 書齋' },
-  End_1965_True: { img: 'images/char_true_lighthouse.png', icon: '🕯', era: '1987 · 臺南' }
 };
 
 const ENDING_META = [
@@ -1065,7 +976,7 @@ const P = {
   },
 
   'P01_書房線索': {
-    scene: 'study', tint: 'warm', step: 0, era: 'prologue', label: '臺南 · 舊書房', layout: 'explore',
+    scene: 'study', tint: 'none', step: 0, era: 'prologue', label: '臺南 · 舊書房', layout: 'explore',
     lines: [
       { t: '台南的夜裡，檯燈昏黃的光暈落在狹小的書房。' },
       { t: '窗外的巷弄早已安靜下來，桌面上散落著寫了一半的稿紙，墨水早已乾涸。' },
@@ -1080,7 +991,7 @@ const P = {
   },
 
   'P02_1943抉擇': {
-    scene: 'taipei_1943', tint: 'sepia', step: 1, era: '1943', label: '1943 · 台北《文藝台灣》編輯部', layout: 'choices',
+    scene: 'taipei_1943', tint: 'none', step: 1, era: '1943', label: '1943 · 台北《文藝台灣》編輯部', layout: 'choices',
     lines: [
       { t: '昭和十八年，1943。十八歲的你，剛從台南州立二中畢業。' },
       { t: '憑著流利的日文與才華，你受邀進入台北[[《文藝台灣》|文藝台灣]]編輯部，成為日籍作家西川滿的助理編輯。' },
@@ -1100,7 +1011,7 @@ const P = {
   },
 
   'End_1943_A': {
-    scene: 'end_tokyo', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 東京', layout: 'end',
+    scene: 'end_tokyo', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 東京', layout: 'end',
     lines: [
       { t: '你選擇了前往日本本土，追尋純粹的文學夢。' },
       { t: '戰後，你留在東京以日文寫作，偶爾在懷舊刊物上發表關於「南國台灣」的浪漫隨筆。' },
@@ -1112,7 +1023,7 @@ const P = {
   },
 
   'End_1943_B': {
-    scene: 'end_jungle', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 南洋前線', layout: 'end',
+    scene: 'end_jungle', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 南洋前線', layout: 'end',
     lines: [
       { t: '你放下了筆，穿上了軍裝。' },
       { t: '1944 年，你被派往菲律賓前線。' },
@@ -1124,7 +1035,7 @@ const P = {
   },
 
   'P03_1951抉擇': {
-    scene: 'prison_1951', tint: 'cold', step: 2, era: '1951', label: '1951 年 9 月 20 日 · 失去自由', layout: 'choices',
+    scene: 'prison_1951', tint: 'none', step: 2, era: '1951', label: '1951 年 9 月 20 日 · 失去自由', layout: 'choices',
     lines: [
       { t: '你回到了台南，經歷了終戰，也經歷了從日文切換為中文的語言陣痛。' },
       { t: '1951 年 9 月，正在永福國小任教的你，突然遭[[保密局|保密局]]逮捕。' },
@@ -1145,7 +1056,7 @@ const P = {
   },
 
   'End_1951_A': {
-    scene: 'end_store', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 府城雜貨行', layout: 'end',
+    scene: 'end_store', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 府城雜貨行', layout: 'end',
     lines: [
       { t: '1954 年出獄後，你徹底封筆，在台南開了一家小雜貨行。' },
       { t: '你每天算著帳本、看著人來人往，過著平靜而安全的生活。' },
@@ -1157,7 +1068,7 @@ const P = {
   },
 
   'End_1951_B': {
-    scene: 'end_island', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 綠島', layout: 'end',
+    scene: 'end_island', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 綠島', layout: 'end',
     lines: [
       { t: '你的不妥協激怒了當局，原本五年的刑期被改判為無期徒刑。' },
       { t: '你被押送至綠島[[新生訓導處|新生訓導處]]。' },
@@ -1169,7 +1080,7 @@ const P = {
   },
 
   'P04_1965抉擇': {
-    scene: 'zuoying_1965', tint: '1965', step: 3, era: '1965', label: '1965 · 高雄左營租屋處', layout: 'objects',
+    scene: 'zuoying_1965', tint: 'none', step: 3, era: '1965', label: '1965 · 高雄左營租屋處', layout: 'objects',
     lines: [
       { t: '出獄後的十年間，你失去了教職，帶著妻兒四處流浪代課，生活貧病交加。' },
       { t: '直到 1965 年，四十歲的你，終於在高雄左營安頓下來。' },
@@ -1194,7 +1105,7 @@ const P = {
   },
 
   'End_1965_A': {
-    scene: 'end_award', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 文藝獎章', layout: 'end',
+    scene: 'end_award', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 文藝獎章', layout: 'end',
     lines: [
       { t: '你的文筆洗鍊，很快就獲得了主流報刊的青睞，稿費源源不絕。' },
       { t: '你拿了幾座文藝獎章，家裡的經濟狀況大幅改善。' },
@@ -1206,7 +1117,7 @@ const P = {
   },
 
   'End_1965_B': {
-    scene: 'end_ivory', tint: 'parallel', step: 4, era: 'parallel', label: '平行時空 · 象牙塔', layout: 'end',
+    scene: 'end_ivory', tint: 'none', step: 4, era: 'parallel', label: '平行時空 · 象牙塔', layout: 'end',
     lines: [
       { t: '你成了一位風格前衛的現代主義小說家，作品充滿疏離感，深受學院派評論家推崇。' },
       { t: '然而在你的筆下，看不見台南的紅磚巷弄，也聽不見底層小人物的嘆息。' },
@@ -1218,7 +1129,7 @@ const P = {
   },
 
   'End_1965_True': {
-    scene: 'end_true', tint: 'dawn', step: 4, era: 'true', label: '臺南 · 書房', layout: 'true',
+    scene: 'end_true', tint: 'none', step: 4, era: 'true', label: '臺南 · 書房', layout: 'true',
     lines: [
       { cls: 'memory', t: '「作家是時代的良心，他必須站在被壓迫者、弱小者的一邊，為他們發出不平之鳴。」' },
       { t: '1965 年 11 月，你在《文星》雜誌發表了〈台灣的鄉土文學〉，為戰後台灣文學點亮了一盞明燈。' },
@@ -1293,19 +1204,24 @@ function renderPassage(name, skipDialog) {
   $('page').hidden = !p.noScene;
   if (p.noScene) { $('page').innerHTML = sourcesHTML(); phase = 'interact'; return; }
 
-  const sc = resolveScene(p.scene);
+  const sc = SCENES[p.scene];
   const bg = $('scene-bg');
   bg.style.setProperty('--ar', sc.ar);
-  bg.style.setProperty('--fy', sc.fy != null ? sc.fy : .8);
-  bg.style.backgroundImage = sc.img ? `url("${sc.img}")` : 'none';
-  $('scene-svg').innerHTML = sc.img ? '' : (sc.svg || '');
-  const tint = p.forceTint ? p.tint : (sc.primary ? 'none' : (sc.tint || p.tint));
-  $('scene').className = 'scene tint-' + tint;
+  bg.style.setProperty('--fy', .8);
+  bg.style.backgroundImage = `url("${sc.img}")`;
+  prefetched.add(sc.img);
+
+  // 進入結局時才預讀對應的人物卡；一般場景只預讀下一幕可能出現的圖
+  const charInfo = CHAR[name];
+  const nextUrls = [...(sc.next || []), ...(charInfo ? [charInfo.img] : [])];
+  prefetchImages(nextUrls);
+
+  $('scene').className = 'scene tint-' + (p.tint || 'none');
   $('scene-label').textContent = p.label || '';
   $('scene-label').hidden = !p.label;
   $('scene-extra').innerHTML = (p.extra ? p.extra() : '') + (p.era === 'parallel' ? '<div class="parallel-stamp">平行時空</div>' : '') + (p.era === 'true' ? '<div class="parallel-stamp true-stamp">正史</div>' : '');
   $('hotspots').innerHTML = (p.hotspots || []).map(h => {
-    const r = sc.hs[h.key]; if (!r) return '';
+    const r = (sc.hs || {})[h.key]; if (!r) return '';
     const done = p.layout === 'explore' && st.cluesFound.includes(h.key) ? ' collected' : '';
     return `<button ${h.id ? `id="${h.id}"` : ''} class="art-hotspot${done}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"
               onclick="event.stopPropagation();${h.act}"><span class="tag">${h.label}</span></button>`;
@@ -1321,9 +1237,9 @@ function renderPassage(name, skipDialog) {
 }
 
 function charCard(kind, tag, name) {
-  const c = CHAR[curName] || {}, src = c.img && imgFound[c.img];
-  const art = src ? `<div class="cc-art" style="background-image:url('${src}')"></div>`
-                  : `<div class="cc-fallback"><span class="ic">${c.icon || '✒'}</span><small>人物插圖待放入</small></div>`;
+  const c = CHAR[curName] || {};
+  const art = c.img ? `<div class="cc-art" style="background-image:url('${c.img}')"></div>`
+                    : `<div class="cc-fallback"><span class="ic">${c.icon || '✒'}</span></div>`;
   const stat = (icon, label, v, color) => `<div class="cc-stat"><span>${icon} ${label}</span><span class="bar"><i data-w="${v}" style="background:${color}"></i></span><b>${v}</b></div>`;
   return `<div class="char-card ${kind}">
     ${art}
@@ -1461,7 +1377,7 @@ function typeInto(el, html) {
     const [node, full] = nodes[ni];
     ci++; node.nodeValue = full.slice(0, ci);
     if (ci >= full.length) { ni++; ci = 0; }
-  }, 38);
+  }, 36);
 }
 function advance() {
   if (phase !== 'dialog') return;
@@ -1574,8 +1490,8 @@ function transitionTo(name, direction = 'forward', isInitial = false) {
     window.scrollTo(0, 0);
     col.classList.remove('anim-out'); void col.offsetWidth; col.classList.add('anim-in');
     updateNavButtons();
-    setTimeout(() => { col.classList.remove('anim-in'); isTransitioning = false; }, 450);
-  }, REDUCED ? 0 : 300);
+    setTimeout(() => { col.classList.remove('anim-in'); isTransitioning = false; }, 360);
+  }, REDUCED ? 0 : 260);
 }
 function go(name, changes, statDelta = null, direction = 'forward') {
   if (isTransitioning) return;
@@ -1642,10 +1558,9 @@ document.addEventListener('keydown', e => {
   if (phase === 'dialog' && [' ', 'Enter', 'ArrowRight'].includes(e.key) && !t.closest('button, a, input')) { e.preventDefault(); advance(); }
 });
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   renderMuteBtn(); renderMusicBtn(); updateCounts();
   historyStack = [{ name: 'Start', state: JSON.parse(JSON.stringify(st)) }];
-  await Promise.all([probeAll(), Music.probeAll()]);
   transitionTo('Start', 'forward', true);
 });
 </script>
